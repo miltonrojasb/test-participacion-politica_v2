@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test de Perfil de Participación Política</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { 
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #0f0621 0%, #1a0a2e 100%);
+            min-height: 100vh;
+            color: #e0e0ff;
+        }
+        
+        :root {
+            --neon-pink: #f72585;
+            --neon-indigo: #7209b7;
+            --neon-blue: #3a0ca3;
+            --neon-sapphire: #4361ee;
+            --neon-aqua: #4cc9f0;
+            --neon-cyan: #086375;
+            --neon-turquoise: #1dd3b0;
+            --neon-lime: #affc41;
+            --dark-bg: #0f0621;
+            --card-bg: #16213e;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 560px;
+            margin: 0 auto;
+            padding: 1.5rem;
+            min-height: 100vh;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, rgba(247, 37, 133, 0.2), rgba(67, 97, 238, 0.2));
+            border: 2px solid var(--neon-pink);
+            border-radius: 12px;
+            color: var(--neon-pink);
+            box-shadow: 0 0 20px rgba(247, 37, 133, 0.3);
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            letter-spacing: 2px;
+        }
+        
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+            letter-spacing: 1px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            margin-top: 1rem;
+            overflow: hidden;
+            border: 1px solid var(--neon-aqua);
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--neon-pink), var(--neon-sapphire), var(--neon-aqua));
+            border-radius: 2px;
+            transition: width 0.3s ease;
+            box-shadow: 0 0 10px var(--neon-aqua);
+        }
+        
+        .content {
+            background: linear-gradient(135deg, rgba(22, 33, 62, 0.8), rgba(15, 6, 33, 0.8));
+            border: 2px solid rgba(67, 97, 238, 0.5);
+            border-radius: 12px;
+            padding: 2rem;
+            min-height: 400px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(67, 97, 238, 0.2);
+        }
+        
+        .question-section {
+            margin-bottom: 2rem;
+        }
+        
+        .question-number {
+            font-size: 11px;
+            color: var(--neon-aqua);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .question-text {
+            font-size: 16px;
+            font-weight: 500;
+            color: #e0e0ff;
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+        
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border: 2px solid rgba(67, 97, 238, 0.3);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(22, 33, 62, 0.5);
+            position: relative;
+        }
+        
+        .option:hover {
+            border-color: var(--neon-sapphire);
+            background: rgba(67, 97, 238, 0.15);
+            transform: translateX(4px);
+            box-shadow: 0 0 15px rgba(67, 97, 238, 0.3);
+        }
+        
+        .option input[type="radio"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 12px;
+            cursor: pointer;
+            accent-color: var(--neon-pink);
+        }
+        
+        .option.selected {
+            background: rgba(247, 37, 133, 0.15);
+            border-color: var(--neon-pink);
+            box-shadow: 0 0 15px rgba(247, 37, 133, 0.3);
+        }
+        
+        .option-label {
+            font-size: 15px;
+            color: #e0e0ff;
+            cursor: pointer;
+            flex: 1;
+            line-height: 1.4;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 2rem;
+        }
+        
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .btn-next {
+            background: linear-gradient(135deg, var(--neon-pink), var(--neon-sapphire));
+            color: white;
+            border: 2px solid var(--neon-pink);
+            box-shadow: 0 0 15px rgba(247, 37, 133, 0.4);
+        }
+        
+        .btn-next:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 0 25px rgba(247, 37, 133, 0.6);
+        }
+        
+        .btn-back {
+            background: transparent;
+            color: var(--neon-aqua);
+            border: 2px solid var(--neon-aqua);
+        }
+        
+        .btn-back:hover:not(:disabled) {
+            background: rgba(76, 201, 240, 0.1);
+            box-shadow: 0 0 15px rgba(76, 201, 240, 0.3);
+        }
+        
+        /* RESULTADOS */
+        .results-container {
+            text-align: center;
+        }
+        
+        .profile-header {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, rgba(247, 37, 133, 0.15), rgba(67, 97, 238, 0.15));
+            border: 2px solid var(--neon-pink);
+            border-radius: 12px;
+            box-shadow: 0 0 20px rgba(247, 37, 133, 0.2);
+        }
+        
+        .profile-icon {
+            font-size: 56px;
+            margin-bottom: 1rem;
+        }
+        
+        .profile-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--neon-pink), var(--neon-sapphire));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 1px;
+        }
+
+        .profile-secondary {
+            font-size: 12px;
+            color: var(--neon-aqua);
+            margin-bottom: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .profile-description {
+            font-size: 14px;
+            color: #b8b8ff;
+            line-height: 1.6;
+            margin: 0.5rem 0;
+        }
+        
+        .radar-container {
+            background: linear-gradient(135deg, rgba(30, 20, 60, 0.8), rgba(20, 10, 40, 0.8));
+            border: 2px solid rgba(76, 201, 240, 0.4);
+            border-radius: 12px;
+            padding: 2rem;
+            margin: 2rem 0;
+            box-shadow: 0 0 20px rgba(76, 201, 240, 0.2);
+        }
+        
+        .chart-wrapper {
+            position: relative;
+            width: 100%;
+            height: 300px;
+            margin: 0 auto;
+        }
+        
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 2rem 0;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, rgba(247, 37, 133, 0.1), rgba(67, 97, 238, 0.1));
+            padding: 1.5rem;
+            border-radius: 10px;
+            border: 2px solid rgba(76, 201, 240, 0.3);
+            box-shadow: 0 0 10px rgba(67, 97, 238, 0.2);
+        }
+        
+        .stat-label {
+            font-size: 11px;
+            color: var(--neon-aqua);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--neon-pink), var(--neon-aqua));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .recomendacion-box {
+            background: linear-gradient(135deg, rgba(247, 37, 133, 0.1), rgba(76, 201, 240, 0.1));
+            padding: 1.5rem;
+            border-radius: 10px;
+            border-left: 4px solid var(--neon-pink);
+            text-align: left;
+            margin: 1.5rem 0;
+            box-shadow: 0 0 15px rgba(247, 37, 133, 0.2);
+        }
+
+        .recomendacion-box h4 {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--neon-pink);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .recomendacion-box p {
+            font-size: 13px;
+            color: #b8b8ff;
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        .button-group-results {
+            display: flex;
+            gap: 10px;
+            margin-top: 2rem;
+        }
+
+        .btn-retry {
+            flex: 1;
+            padding: 12px;
+            background: linear-gradient(135deg, var(--neon-indigo), var(--neon-aqua));
+            color: white;
+            border: 2px solid var(--neon-aqua);
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-family: 'Courier New', monospace;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(76, 201, 240, 0.3);
+        }
+
+        .btn-retry:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 25px rgba(76, 201, 240, 0.5);
+        }
+
+        .btn-download {
+            flex: 1;
+            padding: 12px;
+            background: linear-gradient(135deg, var(--neon-pink), var(--neon-indigo));
+            color: white;
+            border: 2px solid var(--neon-pink);
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-family: 'Courier New', monospace;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(247, 37, 133, 0.3);
+        }
+
+        .btn-download:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 25px rgba(247, 37, 133, 0.5);
+        }
+
+        .btn-download:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+
+        .loadingSpinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(76, 201, 240, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--neon-aqua);
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        canvas {
+            max-width: 100%;
+        }
+
+        #screenshotContent {
+            position: fixed;
+            left: -9999px;
+            top: -9999px;
+            width: 1080px;
+            background: linear-gradient(135deg, #0f0621 0%, #1a0a2e 100%);
+            padding: 2rem;
+            border-radius: 12px;
+        }
+
+        #screenshotContent .screenshot-header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            border: 2px solid var(--neon-pink);
+            border-radius: 12px;
+            background: linear-gradient(135deg, rgba(247, 37, 133, 0.2), rgba(67, 97, 238, 0.2));
+        }
+
+        #screenshotContent .screenshot-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--neon-pink);
+            margin-bottom: 0.5rem;
+            letter-spacing: 2px;
+        }
+
+        #screenshotContent .screenshot-subtitle {
+            font-size: 16px;
+            color: #e0e0ff;
+            margin-bottom: 1rem;
+        }
+
+        #screenshotContent .screenshot-profile {
+            text-align: center;
+            margin: 1.5rem 0;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, rgba(247, 37, 133, 0.15), rgba(67, 97, 238, 0.15));
+            border: 2px solid var(--neon-pink);
+            border-radius: 12px;
+        }
+
+        #screenshotContent .screenshot-icon {
+            font-size: 72px;
+            margin-bottom: 1rem;
+        }
+
+        #screenshotContent .screenshot-name {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--neon-pink);
+            margin-bottom: 0.5rem;
+            letter-spacing: 1px;
+        }
+
+        #screenshotContent .screenshot-secondary {
+            font-size: 12px;
+            color: var(--neon-aqua);
+            margin-bottom: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        #screenshotContent .screenshot-desc {
+            font-size: 14px;
+            color: #b8b8ff;
+            line-height: 1.6;
+        }
+
+        #screenshotContent .screenshot-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        #screenshotContent .screenshot-stat {
+            background: linear-gradient(135deg, rgba(247, 37, 133, 0.1), rgba(67, 97, 238, 0.1));
+            padding: 1rem;
+            border-radius: 8px;
+            border: 2px solid rgba(76, 201, 240, 0.3);
+        }
+
+        #screenshotContent .screenshot-stat-label {
+            font-size: 12px;
+            color: var(--neon-aqua);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+        }
+
+        #screenshotContent .screenshot-stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--neon-pink);
+        }
+
+        #screenshotContent .screenshot-footer {
+            text-align: center;
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 2px solid rgba(76, 201, 240, 0.3);
+            font-size: 12px;
+            color: #b8b8ff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header" id="header">
+            <h1>🎯 PARTICIPACIÓN POLÍTICA</h1>
+            <p>Descubre tu perfil único</p>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+        </div>
+        
+        <div class="content" id="mainContent">
+            <div id="quizContainer"></div>
+            <div id="resultsContainer" class="hidden"></div>
+        </div>
+    </div>
+
+    <div id="screenshotContent"></div>
+
+    <script>
+        // NUEVA ESTRUCTURA: Cada pregunta mapea respuestas a perfiles DIFERENTES
+        const PREGUNTAS = [
+            {
+                texto: "¿Has participado en marchas, protestas o manifestaciones?",
+                respuestas: {
+                    si: { perfil: 6, label: "Sí, frecuentemente" },
+                    parcial: { perfil: 4, label: "Ocasionalmente" },
+                    no: { perfil: 1, label: "Nunca" }
+                }
+            },
+            {
+                texto: "¿Lees o ves noticias sobre política regularmente?",
+                respuestas: {
+                    si: { perfil: 3, label: "Sí, diariamente" },
+                    parcial: { perfil: 2, label: "A veces" },
+                    no: { perfil: 1, label: "Casi nunca" }
+                }
+            },
+            {
+                texto: "¿Tienes una ideología política clara o te identificas con un partido?",
+                respuestas: {
+                    si: { perfil: 5, label: "Sí, muy clara" },
+                    parcial: { perfil: 3, label: "Más o menos" },
+                    no: { perfil: 1, label: "No tengo" }
+                }
+            },
+            {
+                texto: "¿Haces voluntariado o trabajo comunitario?",
+                respuestas: {
+                    si: { perfil: 4, label: "Sí, regularmente" },
+                    parcial: { perfil: 3, label: "Ocasionalmente" },
+                    no: { perfil: 1, label: "No" }
+                }
+            },
+            {
+                texto: "¿Crees que la confrontación directa es válida para cambiar cosas?",
+                respuestas: {
+                    si: { perfil: 7, label: "Sí, a veces es necesaria" },
+                    parcial: { perfil: 4, label: "En circunstancias extremas" },
+                    no: { perfil: 2, label: "No, hay mejores formas" }
+                }
+            },
+            {
+                texto: "¿Discutes temas políticos con amigos, familia o redes sociales?",
+                respuestas: {
+                    si: { perfil: 4, label: "Sí, frecuentemente" },
+                    parcial: { perfil: 3, label: "A veces" },
+                    no: { perfil: 1, label: "Evito hacerlo" }
+                }
+            },
+            {
+                texto: "¿Has firmado peticiones en línea o cartas abiertas?",
+                respuestas: {
+                    si: { perfil: 6, label: "Sí, varias veces" },
+                    parcial: { perfil: 4, label: "Una o dos veces" },
+                    no: { perfil: 1, label: "Nunca" }
+                }
+            },
+            {
+                texto: "¿Eres miembro de un partido político, sindicato u organización social?",
+                respuestas: {
+                    si: { perfil: 5, label: "Sí, actualmente" },
+                    parcial: { perfil: 3, label: "Antes lo fui" },
+                    no: { perfil: 1, label: "No" }
+                }
+            },
+            {
+                texto: "¿Te molesta informarte sobre política?",
+                respuestas: {
+                    si: { perfil: 1, label: "Sí, me aburre" },
+                    parcial: { perfil: 2, label: "Algo" },
+                    no: { perfil: 3, label: "No, me interesa" }
+                }
+            },
+            {
+                texto: "¿Crees que la política afecta tu vida directamente?",
+                respuestas: {
+                    si: { perfil: 3, label: "Sí, bastante" },
+                    parcial: { perfil: 2, label: "Un poco" },
+                    no: { perfil: 1, label: "No mucho" }
+                }
+            },
+            {
+                texto: "¿Has participado en boicots o acciones de consumo responsable?",
+                respuestas: {
+                    si: { perfil: 6, label: "Sí, varias veces" },
+                    parcial: { perfil: 4, label: "Una que otra vez" },
+                    no: { perfil: 2, label: "No" }
+                }
+            },
+            {
+                texto: "¿Votarías o has votado? (si tienes edad)",
+                respuestas: {
+                    si: { perfil: 5, label: "Sí, siempre" },
+                    parcial: { perfil: 3, label: "Probablemente" },
+                    no: { perfil: 1, label: "No lo haría" }
+                }
+            },
+            {
+                texto: "¿Has intentado convencer a otros de tu posición política?",
+                respuestas: {
+                    si: { perfil: 5, label: "Sí, activamente" },
+                    parcial: { perfil: 4, label: "A veces" },
+                    no: { perfil: 1, label: "No me interesa" }
+                }
+            },
+            {
+                texto: "¿Cuán dispuesto estás a sacrificar algo por tus convicciones políticas?",
+                respuestas: {
+                    si: { perfil: 7, label: "Totalmente dispuesto" },
+                    parcial: { perfil: 5, label: "Hasta cierto punto" },
+                    no: { perfil: 2, label: "No mucho" }
+                }
+            },
+            {
+                texto: "¿Sigues a influencers, políticos o medios de comunicación?",
+                respuestas: {
+                    si: { perfil: 4, label: "Sí, varios" },
+                    parcial: { perfil: 2, label: "Algunos" },
+                    no: { perfil: 1, label: "No" }
+                }
+            }
+        ];
+
+        const PERFILES_BASE = {
+            1: { nombre: "DESCONECTADO", emoji: "🙈", color: "#d32f2f" },
+            2: { nombre: "OBSERVADOR PASIVO", emoji: "👀", color: "#f57c00" },
+            3: { nombre: "CONCIENZUDO", emoji: "💭", color: "#7b1fa2" },
+            4: { nombre: "PARTICIPANTE SOCIAL", emoji: "🤝", color: "#558b2f" },
+            5: { nombre: "ACTIVISTA ELECTORAL", emoji: "✅", color: "#e65100" },
+            6: { nombre: "PROTESTER ACTIVO", emoji: "🔥", color: "#d946ef" },
+            7: { nombre: "CONFRONTACIONAL", emoji: "💥", color: "#c62828" }
+        };
+
+        const PERFILES_COMBINADOS = {
+            "1-1": { nombre: "DESCONECTADO TOTAL", descripcion: "La política no es parte de tu vida. Prefieres enfocarte en otros temas.", recomendacion: "Busca un tema que te apasione (ambiente, educación) y verás que la política te toca." },
+            "1-2": { nombre: "CÍNICO OBSERVADOR", descripcion: "Ves la política desde lejos con escepticismo. No confías en el sistema.", recomendacion: "Comienza con política local. A menudo es más cercana y realista." },
+            "1-3": { nombre: "REFLEXIVO AUSENTE", descripcion: "Piensas ocasionalmente en política pero no actúas. Dudas de tu capacidad de impacto.", recomendacion: "Tu primer paso puede ser algo pequeño: una firma, una conversación." },
+            "1-4": { nombre: "ACTIVISTA INCONSCIENTE", descripcion: "Actúas por tu comunidad sin conectarlo a lo político. Tu impacto podría ser mayor si fueras consciente.", recomendacion: "Conecta tus acciones con temas políticos. Tendrás más impacto y propósito." },
+            "1-5": { nombre: "VOTANTE OBLIGADO", descripcion: "Participas electoralmente pero sin verdadero convencimiento. Es un deber, no una pasión.", recomendacion: "Investiga a fondo los candidatos. El voto consciente es poderoso." },
+            "1-6": { nombre: "PROTESTANTE DUBITATIVO", descripcion: "Ocasionalmente participas en acciones pero dudas de su efectividad. Tu compromiso es inconsistente.", recomendacion: "Define qué te mueve. La protesta clara es más efectiva." },
+            "1-7": { nombre: "RADICAL SIN DIRECCIÓN", descripcion: "Tienes rabia contra el sistema pero no sabes cómo canalizarla productivamente.", recomendacion: "Busca movimientos organizados. Tu energía podría cambiar cosas." },
+            
+            "2-2": { nombre: "ESCÉPTICO PURO", descripcion: "No confías en la política ni ves que tenga sentido participar. La apatía es tu posición.", recomendacion: "El cambio puede venir de lugares inesperados. Mantén la mente abierta." },
+            "2-3": { nombre: "OBSERVADOR REFLEXIVO", descripcion: "Observas ocasionalmente y reflexionas, pero con cierta distancia crítica del sistema.", recomendacion: "Tu reflexión es valiosa. Comparte tus análisis, pueden influir en otros." },
+            "2-4": { nombre: "CIUDADANO FUNCIONAL", descripcion: "Haces cosas por tu comunidad sin una conexión ideológica fuerte. Es más sobre solidaridad que política.", recomendacion: "El voluntariado ES política. Sé consciente de tu impacto." },
+            "2-5": { nombre: "VOTANTE DESENGAÑADO", descripcion: "Participas electoralmente pero sin fe real en el sistema. Es más un acto formal.", recomendacion: "Busca candidatos disruptivos. El voto tiene poder cuando lo usas estratégicamente." },
+            "2-6": { nombre: "PROTESTANTE OCASIONAL", descripcion: "Vienes a protestas pero sin convicción profunda. Es más un acto social.", recomendacion: "Entiende por qué luchas. La convicción amplifica tu impacto." },
+            "2-7": { nombre: "RADICAL TEÓRICO", descripcion: "Simpatizas con la confrontación radical pero no tienes energía de actuar. Tu radicalismo es pasivo.", recomendacion: "Si sientes rabia, canalízala. La teoría sin acción es impotente." },
+            
+            "3-3": { nombre: "INTELECTUAL POLÍTICO", descripcion: "Piensas profundamente sobre política, te informas y tienes convicciones. Tu participación es reflexiva.", recomendacion: "Tu análisis vale oro. Considera roles de liderazgo intelectual." },
+            "3-4": { nombre: "ACTIVISTA COMUNITARIO", descripcion: "Trabajas por tu comunidad con consciencia política. Combinas acción y reflexión.", recomendacion: "Eres un puente. Amplifica tu voz en espacios más amplios." },
+            "3-5": { nombre: "ACTIVISTA INSTITUCIONAL", descripcion: "Participas en sistemas formales con convicciones claras. Crees en el cambio desde adentro.", recomendacion: "Tu compromiso es fuerte. Mantén la coherencia mientras navegas instituciones." },
+            "3-6": { nombre: "REVOLUCIONARIO REFLEXIVO", descripcion: "Piensas profundamente y protestaras con convicción. Eres consciente de tus acciones.", recomendacion: "Lidera. Tu pensamiento puede guiar movimientos hacia metas claras." },
+            "3-7": { nombre: "IDEÓLOGO RADICAL", descripcion: "Tu pensamiento es coherente con tu disposición a confrontar. Eres consistente teórica y prácticamente.", recomendacion: "Asegúrate que tu ideología tenga arraigo comunitario. La teoría sin base es vacía." },
+            
+            "4-4": { nombre: "CIUDADANO COMPROMETIDO", descripcion: "Participas activamente en tu comunidad con conciencia política. Eres un ejemplo vivo de compromiso.", recomendacion: "Formaliza tu participación. Podrías tener más impacto en roles de liderazgo." },
+            "4-5": { nombre: "LÍDER HÍBRIDO", descripcion: "Combinas trabajo comunitario con participación electoral. Eres puente entre lo local y lo institucional.", recomendacion: "Tu posición es privilegiada. Amplifica voces marginalizadas." },
+            "4-6": { nombre: "ACTIVISTA DUAL", descripcion: "Trabajas localmente y protestas sistemáticamente. Tienes presencia en múltiples espacios.", recomendacion: "Conecta ambas estrategias. Las protestas validan el trabajo local." },
+            "4-7": { nombre: "REVOLUCIONARIO COMUNITARIO", descripcion: "Ves tu trabajo comunitario como parte de confrontación política radical.", recomendacion: "Asegúrate que tu comunidad apoye tu radicalismo. La confianza local es tu fortaleza." },
+            
+            "5-5": { nombre: "ACTIVISTA ELECTORAL PURO", descripcion: "Tu participación política es principalmente a través de sistemas formales: votos, campañas, partidos.", recomendacion: "Amplía tu espectro. Considera acciones directas complementarias." },
+            "5-6": { nombre: "ACTIVISTA INTEGRAL", descripcion: "Participas electoralmente y en protestas. Tienes presencia en múltiples espacios políticos.", recomendacion: "Excelente combinación. Sigue diversificando estrategias." },
+            "5-7": { nombre: "POLÍTICO RADICAL", descripcion: "Trabajas dentro del sistema pero crees que necesita confrontación radical. Eres ambiguo.", recomendacion: "Define tu posición. Dentro o fuera, pero sé claro." },
+            
+            "6-6": { nombre: "PROTESTANTE PURO", descripcion: "Tu activismo es principalmente directo: marchas, firmas, boicots. Eres visible y confrontacional.", recomendacion: "Considera coaliciones amplias. El impacto crece con alianzas." },
+            "6-7": { nombre: "REVOLUTIONARY PRAXIS", descripcion: "Protestaras activamente y estás dispuesto a confrontación radical. Tu activismo es intensa.", recomendacion: "Canaliza hacia cambio concreto. La rabia sin dirección se disipa." },
+            
+            "7-7": { nombre: "REVOLUCIONARIO PURO", descripcion: "Crees que el confrontación radical es necesaria para cambiar el sistema. Tu posición es coherente y firme.", recomendacion: "Rodéate de gente que apoye tu causa. La soledad revolucionaria es peligrosa." }
+        };
+
+        const ETIQUETAS_RADAR = ['Desconectado', 'Observador', 'Concienzudo', 'Participante', 'Electoral', 'Protester', 'Confrontacional'];
+
+        let respuestas = {};
+        let preguntaActual = 0;
+        let chartInstance = null;
+
+        function iniciar() {
+            mostrarPregunta();
+        }
+
+        function mostrarPregunta() {
+            const container = document.getElementById('quizContainer');
+            const pregunta = PREGUNTAS[preguntaActual];
+            const progress = ((preguntaActual + 1) / PREGUNTAS.length) * 100;
+            
+            const progressFill = document.getElementById('progressFill');
+            if (progressFill) {
+                progressFill.style.width = progress + '%';
+            }
+            
+            const header = document.getElementById('header');
+            if (header) {
+                header.innerHTML = `
+                    <h1>🎯 PARTICIPACIÓN POLÍTICA</h1>
+                    <p>Pregunta ${preguntaActual + 1} de ${PREGUNTAS.length}</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${progress}%"></div>
+                    </div>
+                `;
+            }
+
+            const html = `
+                <div class="question-section">
+                    <div class="question-number">Pregunta ${preguntaActual + 1}</div>
+                    <div class="question-text">${pregunta.texto}</div>
+                    <div class="options-grid" id="optionsContainer">
+                        <label class="option">
+                            <input type="radio" name="answer" value="si">
+                            <span class="option-label">${pregunta.respuestas.si.label}</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="answer" value="parcial">
+                            <span class="option-label">${pregunta.respuestas.parcial.label}</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="answer" value="no">
+                            <span class="option-label">${pregunta.respuestas.no.label}</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    ${preguntaActual > 0 ? '<button class="btn-back" onclick="volverPregunta()">← ATRÁS</button>' : ''}
+                    <button class="btn-next" id="btnNext" onclick="siguientePregunta()">SIGUIENTE →</button>
+                </div>
+            `;
+
+            if (container) {
+                container.innerHTML = html;
+            }
+
+            setTimeout(() => {
+                const optionsContainer = document.getElementById('optionsContainer');
+                if (optionsContainer) {
+                    const options = optionsContainer.querySelectorAll('.option');
+                    options.forEach(option => {
+                        const radio = option.querySelector('input[type="radio"]');
+                        option.addEventListener('click', (e) => {
+                            if (!radio.checked) {
+                                radio.checked = true;
+                            }
+                            options.forEach(o => o.classList.remove('selected'));
+                            option.classList.add('selected');
+                        });
+                    });
+                }
+            }, 10);
+        }
+
+        function siguientePregunta() {
+            const seleccionado = document.querySelector('input[name="answer"]:checked');
+            if (!seleccionado) {
+                alert('Por favor selecciona una opción');
+                return;
+            }
+
+            const respuesta = seleccionado.value;
+            const pregunta = PREGUNTAS[preguntaActual];
+            const perfil = pregunta.respuestas[respuesta].perfil;
+            
+            respuestas[preguntaActual] = perfil;
+
+            preguntaActual++;
+            if (preguntaActual < PREGUNTAS.length) {
+                mostrarPregunta();
+            } else {
+                mostrarResultados();
+            }
+        }
+
+        function volverPregunta() {
+            if (preguntaActual > 0) {
+                preguntaActual--;
+                mostrarPregunta();
+            }
+        }
+
+        function crearRadar(datos) {
+            const ctx = document.getElementById('radarChart');
+            if (!ctx) return;
+
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            chartInstance = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ETIQUETAS_RADAR,
+                    datasets: [{
+                        label: 'Tu Perfil',
+                        data: datos,
+                        borderColor: '#f72585',
+                        backgroundColor: 'rgba(247, 37, 133, 0.2)',
+                        borderWidth: 3,
+                        pointRadius: 6,
+                        pointBackgroundColor: '#f72585',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointHoverRadius: 8,
+                        fill: true,
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 6, 33, 0.95)',
+                            titleColor: '#f72585',
+                            bodyColor: '#b8b8ff',
+                            borderColor: '#f72585',
+                            borderWidth: 2,
+                            padding: 12,
+                            titleFont: { size: 14, weight: 'bold' },
+                            bodyFont: { size: 12 }
+                        }
+                    },
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 5,
+                            min: 0,
+                            ticks: {
+                                color: 'rgba(176, 176, 255, 0.5)',
+                                font: { size: 11, family: "'Courier New', monospace" },
+                                stepSize: 1
+                            },
+                            grid: {
+                                color: 'rgba(76, 201, 240, 0.2)',
+                                lineWidth: 1
+                            },
+                            pointLabels: {
+                                color: '#4cc9f0',
+                                font: { size: 12, weight: 'bold', family: "'Courier New', monospace" }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function mostrarResultados() {
+            const conteos = {};
+            Object.values(respuestas).forEach(categoria => {
+                conteos[categoria] = (conteos[categoria] || 0) + 1;
+            });
+
+            const ordenado = Object.entries(conteos).sort((a, b) => b[1] - a[1]);
+            const perfilPrincipal = parseInt(ordenado[0][0]);
+            const perfilSecundario = ordenado[1] ? parseInt(ordenado[1][0]) : perfilPrincipal;
+            
+            const keyPerfil = perfilPrincipal <= perfilSecundario 
+                ? `${perfilPrincipal}-${perfilSecundario}` 
+                : `${perfilSecundario}-${perfilPrincipal}`;
+            
+            const perfilCombinado = PERFILES_COMBINADOS[keyPerfil];
+            const perfilBase = PERFILES_BASE[perfilPrincipal];
+            
+            const datosRadar = [conteos[1] || 0, conteos[2] || 0, conteos[3] || 0, conteos[4] || 0, conteos[5] || 0, conteos[6] || 0, conteos[7] || 0];
+            const maxRespuestas = Math.max(...Object.values(conteos));
+            const intensidad = Math.round((maxRespuestas / PREGUNTAS.length) * 100);
+
+            const quizContainer = document.getElementById('quizContainer');
+            if (quizContainer) {
+                quizContainer.classList.add('hidden');
+            }
+            
+            const resultsContainer = document.getElementById('resultsContainer');
+            if (resultsContainer) {
+                resultsContainer.classList.remove('hidden');
+                resultsContainer.innerHTML = `
+                    <div class="results-container">
+                        <div class="profile-header">
+                            <div class="profile-icon">${perfilBase.emoji}</div>
+                            <div class="profile-title">${perfilCombinado.nombre}</div>
+                            <div class="profile-secondary">${PERFILES_BASE[perfilPrincipal].nombre} + ${PERFILES_BASE[perfilSecundario].nombre}</div>
+                            <div class="profile-description">${perfilCombinado.descripcion}</div>
+                        </div>
+                        
+                        <div class="radar-container">
+                            <div class="chart-wrapper">
+                                <canvas id="radarChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="stats-row">
+                            <div class="stat-card">
+                                <div class="stat-label">Puntuación</div>
+                                <div class="stat-value">${maxRespuestas}/${PREGUNTAS.length}</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-label">Perfil</div>
+                                <div class="stat-value">${perfilPrincipal}</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-label">Intensidad</div>
+                                <div class="stat-value">${intensidad}%</div>
+                            </div>
+                        </div>
+                        
+                        <div class="recomendacion-box">
+                            <h4>💡 ¿Qué significa esto?</h4>
+                            <p>${perfilCombinado.recomendacion}</p>
+                        </div>
+                        
+                        <div class="button-group-results">
+                            <button class="btn-retry" onclick="reiniciar()">← RETOMAR TEST</button>
+                            <button class="btn-download" id="btnDescargar" onclick="descargarResultados()">⬇ DESCARGAR RESULTADOS</button>
+                        </div>
+                    </div>
+                `;
+                
+                setTimeout(() => {
+                    crearRadar(datosRadar);
+                }, 100);
+            }
+        }
+
+        async function descargarResultados() {
+            const conteos = {};
+            Object.values(respuestas).forEach(categoria => {
+                conteos[categoria] = (conteos[categoria] || 0) + 1;
+            });
+
+            const ordenado = Object.entries(conteos).sort((a, b) => b[1] - a[1]);
+            const perfilPrincipal = parseInt(ordenado[0][0]);
+            const perfilSecundario = ordenado[1] ? parseInt(ordenado[1][0]) : perfilPrincipal;
+            
+            const keyPerfil = perfilPrincipal <= perfilSecundario 
+                ? `${perfilPrincipal}-${perfilSecundario}` 
+                : `${perfilSecundario}-${perfilPrincipal}`;
+            
+            const perfilCombinado = PERFILES_COMBINADOS[keyPerfil];
+            const perfilBase = PERFILES_BASE[perfilPrincipal];
+            const maxRespuestas = Math.max(...Object.values(conteos));
+            const intensidad = Math.round((maxRespuestas / PREGUNTAS.length) * 100);
+            const fecha = new Date().toLocaleDateString('es-ES');
+
+            const btnDescargar = document.getElementById('btnDescargar');
+            btnDescargar.disabled = true;
+            btnDescargar.innerHTML = '<div class="loadingSpinner"></div> GENERANDO...';
+
+            try {
+                const screenshotDiv = document.getElementById('screenshotContent');
+                
+                screenshotDiv.innerHTML = `
+                    <div class="screenshot-header">
+                        <div class="screenshot-title">🎯 TU PERFIL POLÍTICO</div>
+                        <div class="screenshot-subtitle">${fecha}</div>
+                    </div>
+
+                    <div class="screenshot-profile">
+                        <div class="screenshot-icon">${perfilBase.emoji}</div>
+                        <div class="screenshot-name">${perfilCombinado.nombre}</div>
+                        <div class="screenshot-secondary">${PERFILES_BASE[perfilPrincipal].nombre} + ${PERFILES_BASE[perfilSecundario].nombre}</div>
+                        <div class="screenshot-desc">${perfilCombinado.descripcion}</div>
+                    </div>
+
+                    <div class="screenshot-stats">
+                        <div class="screenshot-stat">
+                            <div class="screenshot-stat-label">Puntuación</div>
+                            <div class="screenshot-stat-value">${maxRespuestas}/${PREGUNTAS.length}</div>
+                        </div>
+                        <div class="screenshot-stat">
+                            <div class="screenshot-stat-label">Perfil</div>
+                            <div class="screenshot-stat-value">${perfilPrincipal}</div>
+                        </div>
+                        <div class="screenshot-stat">
+                            <div class="screenshot-stat-label">Intensidad</div>
+                            <div class="screenshot-stat-value">${intensidad}%</div>
+                        </div>
+                    </div>
+
+                    <div style="background: linear-gradient(135deg, rgba(247, 37, 133, 0.1), rgba(76, 201, 240, 0.1)); padding: 1.5rem; border-radius: 10px; border-left: 4px solid #f72585; margin: 1.5rem 0;">
+                        <div style="font-size: 14px; font-weight: 600; margin-bottom: 0.5rem; color: #f72585; text-transform: uppercase; letter-spacing: 1px;">💡 Recomendación:</div>
+                        <div style="font-size: 13px; color: #b8b8ff; line-height: 1.5;">${perfilCombinado.recomendacion}</div>
+                    </div>
+
+                    <div class="screenshot-footer">
+                        TEST DE PARTICIPACIÓN POLÍTICA | Instituto de Ciencias Sociales y Humanas - Universidad de Medellín
+                    </div>
+                `;
+
+                const canvas = await html2canvas(screenshotDiv, {
+                    scale: 2,
+                    backgroundColor: '#0f0621',
+                    logging: false,
+                    useCORS: true,
+                    allowTaint: true
+                });
+
+                const link = document.createElement('a');
+                link.href = canvas.toDataURL('image/png');
+                link.download = `perfil_participacion_${perfilPrincipal}-${perfilSecundario}.png`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+
+                btnDescargar.disabled = false;
+                btnDescargar.innerHTML = '⬇ DESCARGAR RESULTADOS';
+            } catch (error) {
+                console.error('Error al descargar:', error);
+                alert('Hubo un error al generar la imagen. Intenta de nuevo.');
+                btnDescargar.disabled = false;
+                btnDescargar.innerHTML = '⬇ DESCARGAR RESULTADOS';
+            }
+        }
+
+        function reiniciar() {
+            respuestas = {};
+            preguntaActual = 0;
+            const resultsContainer = document.getElementById('resultsContainer');
+            if (resultsContainer) {
+                resultsContainer.classList.add('hidden');
+            }
+            const quizContainer = document.getElementById('quizContainer');
+            if (quizContainer) {
+                quizContainer.classList.remove('hidden');
+            }
+            mostrarPregunta();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', iniciar);
+        } else {
+            iniciar();
+        }
+    </script>
+</body>
+</html>
